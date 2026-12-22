@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Phiếu Chấm Điểm Thực Hành Sắm Vai - BVĐK Phủ Diễn</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <h1>PHIẾU CHẤM ĐIỂM THỰC HÀNH SẮM VAI</h1>
+      <p class="subtitle">Bệnh viện Đa khoa Phủ Diễn • Công thức giao tiếp 5 bước (Thang điểm: 100)</p>
+    </div>
+
+    <div class="sticky-score" aria-live="polite">
+      <div>
+        <div class="score-main">
+          <span id="liveTotal" class="score-num">0</span>
+          <span class="score-max">/ 100 điểm</span>
+        </div>
+      </div>
+      <div class="score-meta">
+        <span id="liveCheckCount" class="badge badge-info">0/4 tích ✓</span>
+        <span id="liveClass" class="badge badge-retry">Cần luyện lại</span>
+      </div>
+    </div>
+
+    <div id="errorToast" class="toast toast-error"></div>
+
+    <div id="successCard" class="card hidden">
+      <div class="card-title">
+        <span>✅ Đã gửi phiếu chấm thành công!</span>
+      </div>
+      <p id="successSummary" style="margin: 0 0 14px; font-size: 0.95rem;"></p>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" id="btnNewForm" class="btn btn-primary">Chấm phiếu tiếp theo</button>
+        <a href="/admin" class="btn btn-secondary">Xem bảng xếp hạng (Admin)</a>
+      </div>
+    </div>
+
+    <form id="scoringForm">
+      <!-- Phần đầu -->
+      <div class="card">
+        <div class="card-title">1. Thông tin chung</div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="department">Nhóm / Khoa phòng <span class="req">*</span></label>
+            <input type="text" id="department" name="department" placeholder="VD: Khoa Nội tổng hợp" required />
+          </div>
+          <div class="field">
+            <label for="eval_date">Ngày đánh giá <span class="req">*</span></label>
+            <input type="date" id="eval_date" name="eval_date" required />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Tình huống số <span class="req">*</span></label>
+          <div class="scenario-group">
+            <label class="scenario-pill"><input type="radio" name="scenario_no" value="1" required /><span>(1)</span></label>
+            <label class="scenario-pill"><input type="radio" name="scenario_no" value="2" /><span>(2)</span></label>
+            <label class="scenario-pill"><input type="radio" name="scenario_no" value="3" /><span>(3)</span></label>
+            <label class="scenario-pill"><input type="radio" name="scenario_no" value="4" /><span>(4)</span></label>
+            <label class="scenario-pill"><input type="radio" name="scenario_no" value="5" /><span>(5)</span></label>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="evaluator_name">Người chấm (Họ và tên) <span class="req">*</span></label>
+            <input type="text" id="evaluator_name" name="evaluator_name" placeholder="Nhập họ tên giảng viên / người chấm" required />
+          </div>
+          <div class="field">
+            <label for="group_rep_name">Đại diện nhóm thực hành (tùy chọn)</label>
+            <input type="text" id="group_rep_name" name="group_rep_name" placeholder="Họ tên đại diện nhóm được chấm" />
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 bước -->
+      <div id="stepsContainer"></div>
+
+      <!-- Kiểm tra nhanh -->
+      <div class="card">
+        <div class="card-title">
+          <span>Kiểm tra nhanh phi ngôn ngữ &amp; xử lý tình huống</span>
+          <span class="badge badge-info">Đánh dấu ✓</span>
+        </div>
+        <div class="check-list">
+          <label class="check-item">
+            <input type="checkbox" id="check_no_phone" name="check_no_phone" />
+            <span>Không dùng điện thoại cá nhân trong lúc tiếp xúc</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="check_demeanor" name="check_demeanor" />
+            <span>Tác phong chỉnh tề, ánh mắt thân thiện, nụ cười phù hợp</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="check_trap_handling" name="check_trap_handling" />
+            <span>Xử lý khéo léo "bẫy tình huống" mà không tranh cãi</span>
+          </label>
+          <label class="check-item">
+            <input type="checkbox" id="check_no_blame" name="check_no_blame" />
+            <span>Không đổ lỗi cho đồng nghiệp / khoa phòng khác trước mặt NB</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Nhận xét tổng hợp -->
+      <div class="card">
+        <div class="card-title">Nhận xét tổng hợp &amp; Hành động đề xuất cải thiện</div>
+        <div class="field">
+          <label for="strengths">Điểm mạnh cần phát huy</label>
+          <textarea id="strengths" name="strengths" placeholder="Ghi nhận những điểm làm tốt..."></textarea>
+        </div>
+        <div class="field">
+          <label for="improvements">Điểm cần điều chỉnh ngay từ ca trực tới</label>
+          <textarea id="improvements" name="improvements" placeholder="Đề xuất điểm cần khắc phục..."></textarea>
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn btn-primary btn-block">
+        Gửi Phiếu Chấm Điểm
+      </button>
+    </form>
+  </div>
+
+  <script>
+    const STEPS = [
+      {
+        key: "step1",
+        title: "Bước 1: Chào & hỏi tên",
+        max: 15,
+        standard: "Chào chủ động, ánh mắt/nụ cười ấm áp; hỏi & xác nhận đúng tên NB, xưng hô lễ phép.",
+        deduct: "Lỗi trừ điểm: gọi trống không, bỏ qua xác nhận danh tính.",
+      },
+      {
+        key: "step2",
+        title: "Bước 2: Giới thiệu tên & chức danh",
+        max: 15,
+        standard: "Nêu rõ tên và vị trí/khoa phòng tạo sự minh bạch, tin cậy.",
+        deduct: "Lỗi trừ điểm: không giới thiệu, để NB tự đoán vai trò.",
+      },
+      {
+        key: "step3",
+        title: "Bước 3: Giải thích rõ nội dung",
+        max: 30,
+        standard: "Ngôn ngữ đời thường, đủ chủ ngữ – vị ngữ, đúng trọng tâm tình huống & xử lý được bẫy.",
+        deduct: "Lỗi trừ điểm: dùng thuật ngữ khó hiểu, nói cụt, đổ lỗi liên khoa.",
+      },
+      {
+        key: "step4",
+        title: "Bước 4: Dành thời gian hỏi / đặt câu hỏi",
+        max: 20,
+        standard: "Chủ động mở lời kiểm tra mức độ hiểu và giải đáp thêm băn khoăn trước khi khép lại.",
+        deduct: "Lỗi trừ điểm: kết thúc vội vàng, ngắt lời khi NB còn lo lắng.",
+      },
+      {
+        key: "step5",
+        title: "Bước 5: Cảm ơn & chào tạm biệt",
+        max: 20,
+        standard: "Cảm ơn sự hợp tác, xin lỗi chân thành nếu có bất tiện, bàn giao/chào tạm biệt chuẩn mực.",
+        deduct: "Lỗi trừ điểm: cụt ngủn, thiếu lời cảm ơn/chào khi kết thúc.",
+      },
+    ];
+
+    const stepsContainer = document.getElementById("stepsContainer");
+
+    STEPS.forEach((step) => {
+      const presets = [0, Math.round(step.max * 0.5), Math.round(step.max * 0.8), step.max];
+      const card = document.createElement("div");
+      card.className = "card step-card";
+      card.innerHTML = `
+        <div class="step-header">
+          <div class="step-name">${step.title}</div>
+          <span class="step-max-pill">Tối đa ${step.max}đ</span>
+        </div>
+        <div class="step-criteria">
+          <div><strong>Mức đạt chuẩn:</strong> ${step.standard}</div>
+          <div class="deduct">${step.deduct}</div>
+        </div>
+        <div class="score-input-row">
+          <input type="range" id="${step.key}_range" min="0" max="${step.max}" step="1" value="${step.max}" />
+          <input type="number" class="score-number-box" id="${step.key}_score" name="${step.key}_score"
+                 min="0" max="${step.max}" step="0.5" value="${step.max}" required />
+          <span style="font-weight:700; color:var(--muted);">/ ${step.max}</span>
+        </div>
+        <div class="quick-btns">
+          ${presets.map((p) => `<button type="button" class="quick-btn" data-step="${step.key}" data-val="${p}">${p}đ</button>`).join("")}
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="${step.key}_note">Nhận xét cụ thể / Lỗi cần khắc phục</label>
+          <textarea id="${step.key}_note" name="${step.key}_note" placeholder="Nhập nhận xét cho ${step.title.split(':')[0]} (nếu có)..."></textarea>
+        </div>
+      `;
+      stepsContainer.appendChild(card);
+
+      const rangeEl = card.querySelector(`#${step.key}_range`);
+      const numEl = card.querySelector(`#${step.key}_score`);
+      rangeEl.addEventListener("input", () => {
+        numEl.value = rangeEl.value;
+        updateTotals();
+      });
+      numEl.addEventListener("input", () => {
+        let v = parseFloat(numEl.value);
+        if (isNaN(v)) v = 0;
+        if (v > step.max) { v = step.max; numEl.value = v; }
+        if (v < 0) { v = 0; numEl.value = v; }
+        rangeEl.value = v;
+        updateTotals();
+      });
+      card.querySelectorAll(".quick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-val");
+          numEl.value = val;
+          rangeEl.value = val;
+          updateTotals();
+        });
+      });
+    });
+
+    const checkIds = ["check_no_phone", "check_demeanor", "check_trap_handling", "check_no_blame"];
+    checkIds.forEach((id) => document.getElementById(id).addEventListener("change", updateTotals));
+
+    function updateTotals() {
+      let total = 0;
+      STEPS.forEach((s) => {
+        const v = parseFloat(document.getElementById(`${s.key}_score`).value) || 0;
+        total += Math.min(Math.max(v, 0), s.max);
+      });
+      total = Math.round(total * 100) / 100;
+      document.getElementById("liveTotal").textContent = total;
+
+      const classEl = document.getElementById("liveClass");
+      if (total >= 85) {
+        classEl.textContent = "Xuất sắc";
+        classEl.className = "badge badge-excellent";
+      } else if (total >= 70) {
+        classEl.textContent = "Đạt";
+        classEl.className = "badge badge-pass";
+      } else {
+        classEl.textContent = "Cần luyện lại";
+        classEl.className = "badge badge-retry";
+      }
+
+      const checked = checkIds.filter((id) => document.getElementById(id).checked).length;
+      document.getElementById("liveCheckCount").textContent = `${checked}/4 tích ✓`;
+    }
+
+    // Init default date & URL params (from QR)
+    function initDefaults() {
+      const today = new Date();
+      const yyyy = today.getFullYear();
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const dd = String(today.getDate()).padStart(2, "0");
+      document.getElementById("eval_date").value = `${yyyy}-${mm}-${dd}`;
+
+      const params = new URLSearchParams(window.location.search);
+      const sc = params.get("scenario");
+      if (sc && ["1", "2", "3", "4", "5"].includes(sc)) {
+        const radio = document.querySelector(`input[name="scenario_no"][value="${sc}"]`);
+        if (radio) radio.checked = true;
+      }
+      const dept = params.get("department");
+      if (dept) document.getElementById("department").value = dept;
+
+      const savedName = localStorage.getItem("bvpd_evaluator_name");
+      if (savedName) document.getElementById("evaluator_name").value = savedName;
+      const savedDept = localStorage.getItem("bvpd_department");
+      if (!dept && savedDept) document.getElementById("department").value = savedDept;
+    }
+
+    initDefaults();
+    updateTotals();
+
+    const form = document.getElementById("scoringForm");
+    const errorToast = document.getElementById("errorToast");
+    const successCard = document.getElementById("successCard");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorToast.classList.remove("show");
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true;
+      btn.textContent = "Đang gửi...";
+
+      const scenarioEl = document.querySelector('input[name="scenario_no"]:checked');
+      const payload = {
+        department: document.getElementById("department").value.trim(),
+        eval_date: document.getElementById("eval_date").value,
+        scenario_no: scenarioEl ? parseInt(scenarioEl.value, 10) : 0,
+        evaluator_name: document.getElementById("evaluator_name").value.trim(),
+        group_rep_name: document.getElementById("group_rep_name").value.trim(),
+        step1_score: parseFloat(document.getElementById("step1_score").value),
+        step1_note: document.getElementById("step1_note").value.trim(),
+        step2_score: parseFloat(document.getElementById("step2_score").value),
+        step2_note: document.getElementById("step2_note").value.trim(),
+        step3_score: parseFloat(document.getElementById("step3_score").value),
+        step3_note: document.getElementById("step3_note").value.trim(),
+        step4_score: parseFloat(document.getElementById("step4_score").value),
+        step4_note: document.getElementById("step4_note").value.trim(),
+        step5_score: parseFloat(document.getElementById("step5_score").value),
+        step5_note: document.getElementById("step5_note").value.trim(),
+        check_no_phone: document.getElementById("check_no_phone").checked,
+        check_demeanor: document.getElementById("check_demeanor").checked,
+        check_trap_handling: document.getElementById("check_trap_handling").checked,
+        check_no_blame: document.getElementById("check_no_blame").checked,
+        strengths: document.getElementById("strengths").value.trim(),
+        improvements: document.getElementById("improvements").value.trim(),
+      };
+
+      try {
+        const res = await fetch("/api/evaluations", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error || "Không thể lưu phiếu chấm.");
+        }
+        localStorage.setItem("bvpd_evaluator_name", payload.evaluator_name);
+        localStorage.setItem("bvpd_department", payload.department);
+
+        form.classList.add("hidden");
+        successCard.classList.remove("hidden");
+        document.getElementById("successSummary").innerHTML =
+          `Người chấm: <strong>${payload.evaluator_name}</strong> (${payload.department})<br/>` +
+          `Tình huống số: <strong>(${payload.scenario_no})</strong> • ` +
+          `Tổng điểm: <strong>${data.data.total_score}/100</strong> (${data.data.classification}) • ` +
+          `Kiểm tra nhanh: <strong>${data.data.check_count}/4 tích ✓</strong>`;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        errorToast.textContent = err.message || "Có lỗi xảy ra khi gửi phiếu.";
+        errorToast.classList.add("show");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Gửi Phiếu Chấm Điểm";
+      }
+    });
+
+    document.getElementById("btnNewForm").addEventListener("click", () => {
+      STEPS.forEach((s) => {
+        document.getElementById(`${s.key}_score`).value = s.max;
+        document.getElementById(`${s.key}_range`).value = s.max;
+        document.getElementById(`${s.key}_note`).value = "";
+      });
+      checkIds.forEach((id) => (document.getElementById(id).checked = false));
+      document.getElementById("strengths").value = "";
+      document.getElementById("improvements").value = "";
+      document.getElementById("group_rep_name").value = "";
+      updateTotals();
+      successCard.classList.add("hidden");
+      form.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  </script>
+</body>
+</html>

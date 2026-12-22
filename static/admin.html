@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Trị &amp; Bảng Xếp Hạng - BVĐK Phủ Diễn</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container-wide">
+    <div class="hero">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h1>QUẢN TRỊ CHẤM ĐIỂM THỰC HÀNH SẮM VAI</h1>
+          <p class="subtitle">Bệnh viện Đa khoa Phủ Diễn • Bảng xếp hạng (Tổng điểm + Số tích kiểm tra nhanh) &amp; Xuất báo cáo</p>
+        </div>
+        <div class="hero-actions" style="margin-top:0;">
+          <a href="/" class="btn btn-outline btn-sm">+ Mở Form chấm điểm</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- QR Panel -->
+    <div class="card">
+      <div class="card-title">
+        <span>Mã QR Quét Chấm Điểm (Dùng trên điện thoại)</span>
+        <span id="lanUrlBadge" class="badge badge-info">Đang tải địa chỉ...</span>
+      </div>
+      <div class="qr-panel">
+        <div class="qr-box">
+          <img id="qrImg" alt="Mã QR chấm điểm" />
+          <div style="font-size:0.78rem; color:var(--muted); margin-top:6px; text-align:center;">
+            Quét bằng Camera / Zalo trên điện thoại
+          </div>
+        </div>
+        <div>
+          <p style="margin:0 0 10px; font-size:0.92rem;">
+            Các giảng viên / nhóm quan sát kết nối chung Wi-Fi nội bộ (hoặc truy cập link online nếu đã deploy) và quét mã QR bên cạnh để mở form chấm trên điện thoại.
+          </p>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <div class="field" style="margin-bottom:0;">
+              <label for="qrScenario">Gắn sẵn Tình huống số vào QR (tùy chọn)</label>
+              <select id="qrScenario">
+                <option value="">-- Người chấm tự chọn --</option>
+                <option value="1">Tình huống số (1)</option>
+                <option value="2">Tình huống số (2)</option>
+                <option value="3">Tình huống số (3)</option>
+                <option value="4">Tình huống số (4)</option>
+                <option value="5">Tình huống số (5)</option>
+              </select>
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="qrDept">Gắn sẵn Khoa phòng vào QR (tùy chọn)</label>
+              <input type="text" id="qrDept" placeholder="VD: Khoa Nội" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="qrUrlInput">Đường dẫn mã QR:</label>
+            <input type="text" id="qrUrlInput" readonly />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a id="btnDownloadQr" class="btn btn-primary btn-sm" download="qr-cham-diem.svg">⬇ Tải ảnh QR (.svg)</a>
+            <button type="button" id="btnCopyUrl" class="btn btn-secondary btn-sm">📋 Sao chép link</button>
+            <a id="btnOpenForm" href="/" target="_blank" class="btn btn-secondary btn-sm">🔗 Mở thử Form</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-label">Tổng số phiếu</div>
+        <div id="statTotal" class="stat-val">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Điểm trung bình</div>
+        <div id="statAvg" class="stat-val">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Xuất sắc (85–100đ)</div>
+        <div id="statExc" class="stat-val" style="color:var(--success);">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Đạt (70–84đ)</div>
+        <div id="statPass" class="stat-val" style="color:var(--warn);">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Cần luyện lại (&lt;70đ)</div>
+        <div id="statRetry" class="stat-val" style="color:var(--danger);">0</div>
+      </div>
+    </div>
+
+    <!-- Filter & Export -->
+    <div class="card">
+      <div class="card-title">
+        <span>Bảng Xếp Hạng &amp; Xuất Báo Cáo</span>
+        <label style="font-size:0.82rem; font-weight:600; display:flex; align-items:center; gap:6px; cursor:pointer;">
+          <input type="checkbox" id="autoRefresh" checked style="width:16px; height:16px; accent-color:var(--primary);" />
+          Tự động cập nhật (5s)
+        </label>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:12px;">
+        <div class="field" style="margin-bottom:0;">
+          <label for="filterScenario">Lọc theo Tình huống số</label>
+          <select id="filterScenario">
+            <option value="">Tất cả tình huống (1–5)</option>
+            <option value="1">Tình huống số (1)</option>
+            <option value="2">Tình huống số (2)</option>
+            <option value="3">Tình huống số (3)</option>
+            <option value="4">Tình huống số (4)</option>
+            <option value="5">Tình huống số (5)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label for="filterSearch">Tìm theo Người chấm / Khoa phòng / Đại diện</label>
+          <input type="text" id="filterSearch" placeholder="Nhập tên người chấm hoặc khoa phòng..." />
+        </div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+        <button type="button" id="btnExportSummaryXlsx" class="btn btn-primary btn-sm">📊 Xuất Báo cáo Tổng hợp Xếp hạng (.xlsx)</button>
+        <button type="button" id="btnExportDetailXlsx" class="btn btn-primary btn-sm">📑 Xuất Báo cáo Chi tiết Người chấm (.xlsx)</button>
+        <button type="button" id="btnExportSummaryCsv" class="btn btn-secondary btn-sm">📄 Xuất Tổng hợp (.csv)</button>
+        <a href="/api/backup-db" class="btn btn-secondary btn-sm" download="cham_diem.db">💾 Tải file Database (.db)</a>
+        <button type="button" id="btnRefresh" class="btn btn-secondary btn-sm">🔄 Làm mới</button>
+      </div>
+
+      <h3 style="margin:6px 0 8px; font-size:0.98rem; color:var(--primary-dark);">
+        🏆 Bảng Xếp Hạng Tổng Hợp theo Tình huống (Trung bình cộng tất cả người chấm)
+      </h3>
+      <div class="table-wrap" style="margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng</th>
+              <th>Tình huống</th>
+              <th>Số người chấm</th>
+              <th>TB B1–B5</th>
+              <th>Điểm TB chung cuộc</th>
+              <th>Số tích TB ✓</th>
+              <th>Xếp loại</th>
+              <th>Danh sách người chấm</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody">
+            <tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Đang tải...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 id="detailSectionTitle" style="margin:6px 0 8px; font-size:0.98rem; color:var(--primary-dark);">
+        📋 Danh sách Chi tiết theo từng Người chấm
+      </h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Hạng</th>
+              <th>Người chấm</th>
+              <th>Nhóm / Khoa phòng</th>
+              <th>Ngày</th>
+              <th>TH</th>
+              <th>B1–B5</th>
+              <th>Tổng điểm</th>
+              <th>Số tích ✓</th>
+              <th>Xếp loại</th>
+              <th>Đánh giá chung</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr><td colspan="11" style="text-align:center; color:var(--muted); padding:24px;">Đang tải dữ liệu...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detailModal" class="hidden" style="position:fixed; inset:0; background:rgba(15,23,42,0.55); z-index:50; display:flex; align-items:center; justify-content:center; padding:16px;">
+    <div class="card" style="max-width:720px; width:100%; max-height:90vh; overflow-y:auto; margin:0;">
+      <div class="card-title">
+        <span id="modalTitle">Chi tiết phiếu chấm</span>
+        <button type="button" id="btnCloseModal" class="btn btn-secondary btn-sm">Đóng ✕</button>
+      </div>
+      <div id="modalBody" style="font-size:0.9rem;"></div>
+    </div>
+  </div>
+
+  <script>
+    let baseOrigin = window.location.origin;
+    let currentItems = [];
+
+    async function loadInfo() {
+      try {
+        const res = await fetch("/api/info");
+        const info = await res.json();
+        if (info.base_url) baseOrigin = info.base_url;
+        document.getElementById("lanUrlBadge").textContent = baseOrigin;
+      } catch (e) {
+        document.getElementById("lanUrlBadge").textContent = baseOrigin;
+      }
+      updateQr();
+    }
+
+    function updateQr() {
+      const sc = document.getElementById("qrScenario").value;
+      const dept = document.getElementById("qrDept").value.trim();
+      const url = new URL("/", baseOrigin);
+      if (sc) url.searchParams.set("scenario", sc);
+      if (dept) url.searchParams.set("department", dept);
+      const finalUrl = url.toString();
+
+      document.getElementById("qrUrlInput").value = finalUrl;
+      document.getElementById("btnOpenForm").href = finalUrl;
+      const qrSrc = `/api/qr.svg?url=${encodeURIComponent(finalUrl)}`;
+      document.getElementById("qrImg").src = qrSrc;
+      document.getElementById("btnDownloadQr").href = `${qrSrc}&download=1`;
+    }
+
+    document.getElementById("qrScenario").addEventListener("change", updateQr);
+    document.getElementById("qrDept").addEventListener("input", updateQr);
+    document.getElementById("btnCopyUrl").addEventListener("click", async () => {
+      const val = document.getElementById("qrUrlInput").value;
+      try {
+        await navigator.clipboard.writeText(val);
+        alert("Đã sao chép đường dẫn: " + val);
+      } catch {
+        prompt("Sao chép đường dẫn:", val);
+      }
+    });
+
+    function buildFilterQuery() {
+      const p = new URLSearchParams();
+      const sc = document.getElementById("filterScenario").value;
+      const q = document.getElementById("filterSearch").value.trim();
+      if (sc) p.set("scenario", sc);
+      if (q) p.set("q", q);
+      return p.toString();
+    }
+
+    function esc(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function classBadge(c) {
+      if (c === "Xuất sắc") return '<span class="badge badge-excellent">Xuất sắc</span>';
+      if (c === "Đạt") return '<span class="badge badge-pass">Đạt</span>';
+      return '<span class="badge badge-retry">Cần luyện lại</span>';
+    }
+
+    async function loadEvaluations() {
+      const qs = buildFilterQuery();
+      const res = await fetch(`/api/evaluations${qs ? "?" + qs : ""}`);
+      const data = await res.json();
+      currentItems = data.items || [];
+      const summaryRows = data.summary_rankings || [];
+      const st = data.stats || {};
+
+      document.getElementById("statTotal").textContent = st.total ?? 0;
+      document.getElementById("statAvg").textContent = st.avg_score ?? 0;
+      document.getElementById("statExc").textContent = st.excellent ?? 0;
+      document.getElementById("statPass").textContent = st.passed ?? 0;
+      document.getElementById("statRetry").textContent = st.retry ?? 0;
+
+      const summaryBody = document.getElementById("summaryBody");
+      if (!summaryRows.length) {
+        summaryBody.innerHTML = '<tr><td colspan="9" style="text-align:center; color:var(--muted); padding:20px;">Chưa có dữ liệu tổng hợp.</td></tr>';
+      } else {
+        summaryBody.innerHTML = summaryRows
+          .map((s) => {
+            const rankCls = s.rank <= 3 ? `rank-${s.rank}` : "";
+            return `
+              <tr>
+                <td><span class="rank-badge ${rankCls}">#${s.rank}</span></td>
+                <td><strong>Tình huống số (${s.scenario_no})</strong></td>
+                <td><strong>${s.evaluator_count}</strong> người</td>
+                <td style="white-space:nowrap; font-size:0.8rem;">
+                  ${s.avg_step1} / ${s.avg_step2} / ${s.avg_step3} / ${s.avg_step4} / ${s.avg_step5}
+                </td>
+                <td><strong style="font-size:1.05rem; color:var(--primary-dark);">${s.avg_total_score}</strong>/100</td>
+                <td><span class="badge badge-info">${s.avg_check_count}/4 ✓</span></td>
+                <td>${classBadge(s.classification)}</td>
+                <td style="max-width:260px; font-size:0.8rem; color:var(--muted);">${esc(s.evaluators || "")}</td>
+                <td style="white-space:nowrap;">
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="filterByScenario(${s.scenario_no})">Xem ${s.evaluator_count} phiếu</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      const tbody = document.getElementById("tableBody");
+      if (!currentItems.length) {
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center; color:var(--muted); padding:24px;">Chưa có phiếu chấm nào phù hợp.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = currentItems
+        .map((r) => {
+          const rankCls = r.rank <= 3 ? `rank-${r.rank}` : "";
+          const notes = [
+            r.strengths ? `<strong>Điểm mạnh:</strong> ${esc(r.strengths)}` : "",
+            r.improvements ? `<strong>Điều chỉnh:</strong> ${esc(r.improvements)}` : "",
+          ].filter(Boolean).join("<br/>") || '<span style="color:var(--muted);">—</span>';
+
+          return `
+            <tr>
+              <td><span class="rank-badge ${rankCls}">#${r.rank}</span></td>
+              <td>
+                <strong>${esc(r.evaluator_name)}</strong>
+                ${r.group_rep_name ? `<div style="font-size:0.78rem; color:var(--muted);">Nhóm: ${esc(r.group_rep_name)}</div>` : ""}
+              </td>
+              <td>${esc(r.department)}</td>
+              <td style="white-space:nowrap;">${esc(r.eval_date)}</td>
+              <td><strong>(${r.scenario_no})</strong></td>
+              <td style="white-space:nowrap; font-size:0.8rem;">
+                ${r.step1_score} / ${r.step2_score} / ${r.step3_score} / ${r.step4_score} / ${r.step5_score}
+              </td>
+              <td><strong style="font-size:1rem; color:var(--primary-dark);">${r.total_score}</strong>/100</td>
+              <td><span class="badge badge-info">${r.check_count}/4 ✓</span></td>
+              <td>${classBadge(r.classification)}</td>
+              <td style="max-width:240px; font-size:0.82rem;">${notes}</td>
+              <td style="white-space:nowrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="openDetail(${r.id})">Xem</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeItem(${r.id})">Xóa</button>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function filterByScenario(scNo) {
+      document.getElementById("filterScenario").value = String(scNo);
+      loadEvaluations();
+      document.getElementById("detailSectionTitle").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function openDetail(id) {
+      const r = currentItems.find((x) => x.id === id);
+      if (!r) return;
+      document.getElementById("modalTitle").textContent = `Phiếu #${r.id} • Hạng #${r.rank} • ${r.evaluator_name}`;
+      const ck = (v, label) => `<div>${v ? "✅" : "⬜"} ${label}</div>`;
+      document.getElementById("modalBody").innerHTML = `
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px; background:#f8fafc; padding:10px; border-radius:8px;">
+          <div><strong>Người chấm:</strong> ${esc(r.evaluator_name)}</div>
+          <div><strong>Khoa phòng:</strong> ${esc(r.department)}</div>
+          <div><strong>Ngày đánh giá:</strong> ${esc(r.eval_date)}</div>
+          <div><strong>Tình huống số:</strong> (${r.scenario_no})</div>
+          <div><strong>Đại diện nhóm:</strong> ${esc(r.group_rep_name || "—")}</div>
+          <div><strong>Tổng điểm:</strong> ${r.total_score}/100 (${esc(r.classification)}) • <strong>${r.check_count}/4 tích ✓</strong></div>
+        </div>
+        <h4 style="margin:8px 0 6px;">Điểm &amp; Nhận xét 5 bước</h4>
+        <ul style="padding-left:18px; margin:0 0 12px;">
+          <li><strong>Bước 1 (Chào &amp; hỏi tên):</strong> ${r.step1_score}/15 — ${esc(r.step1_note || "Không có nhận xét")}</li>
+          <li><strong>Bước 2 (Giới thiệu tên &amp; chức danh):</strong> ${r.step2_score}/15 — ${esc(r.step2_note || "Không có nhận xét")}</li>
+          <li><strong>Bước 3 (Giải thích rõ nội dung):</strong> ${r.step3_score}/30 — ${esc(r.step3_note || "Không có nhận xét")}</li>
+          <li><strong>Bước 4 (Dành thời gian hỏi):</strong> ${r.step4_score}/20 — ${esc(r.step4_note || "Không có nhận xét")}</li>
+          <li><strong>Bước 5 (Cảm ơn &amp; chào tạm biệt):</strong> ${r.step5_score}/20 — ${esc(r.step5_note || "Không có nhận xét")}</li>
+        </ul>
+        <h4 style="margin:8px 0 6px;">Kiểm tra nhanh (${r.check_count}/4 ✓)</h4>
+        <div style="margin-bottom:12px;">
+          ${ck(r.check_no_phone, "Không dùng điện thoại cá nhân trong lúc tiếp xúc")}
+          ${ck(r.check_demeanor, "Tác phong chỉnh tề, ánh mắt thân thiện, nụ cười phù hợp")}
+          ${ck(r.check_trap_handling, 'Xử lý khéo léo "bẫy tình huống" mà không tranh cãi')}
+          ${ck(r.check_no_blame, "Không đổ lỗi cho đồng nghiệp / khoa phòng khác trước mặt NB")}
+        </div>
+        <h4 style="margin:8px 0 6px;">Nhận xét tổng hợp</h4>
+        <div><strong>Điểm mạnh cần phát huy:</strong> ${esc(r.strengths || "—")}</div>
+        <div><strong>Điểm cần điều chỉnh:</strong> ${esc(r.improvements || "—")}</div>
+      `;
+      document.getElementById("detailModal").classList.remove("hidden");
+    }
+
+    document.getElementById("btnCloseModal").addEventListener("click", () => {
+      document.getElementById("detailModal").classList.add("hidden");
+    });
+
+    async function removeItem(id) {
+      if (!confirm("Bạn có chắc muốn xóa phiếu chấm này?")) return;
+      await fetch(`/api/evaluations/${id}`, { method: "DELETE" });
+      loadEvaluations();
+    }
+
+    function exportReport(type, format) {
+      const qs = buildFilterQuery();
+      const url = `/api/export?type=${type}&format=${format}${qs ? "&" + qs : ""}`;
+      window.location.href = url;
+    }
+
+    document.getElementById("btnExportSummaryXlsx").addEventListener("click", () => exportReport("summary", "xlsx"));
+    document.getElementById("btnExportDetailXlsx").addEventListener("click", () => exportReport("detail", "xlsx"));
+    document.getElementById("btnExportSummaryCsv").addEventListener("click", () => exportReport("summary", "csv"));
+    document.getElementById("btnRefresh").addEventListener("click", loadEvaluations);
+    document.getElementById("filterScenario").addEventListener("change", loadEvaluations);
+    document.getElementById("filterSearch").addEventListener("input", loadEvaluations);
+
+    loadInfo();
+    loadEvaluations();
+    setInterval(() => {
+      if (document.getElementById("autoRefresh").checked) {
+        loadEvaluations();
+      }
+    }, 5000);
+  </script>
+</body>
+</html>
